@@ -63,7 +63,6 @@ export default function Home() {
               <small>0{index+1}</small>
               <h3>{title}</h3>
               <p><T kr={description} en={["Interviews, long-form and brand videos", "Your life, told through film", "One-on-one feedback on structure and pacing", "One-day workshops and four-week courses"][index]} /></p>
-              {index===3 && <b><T kr="원데이 120,000원 · 4주 450,000원" en="One day KRW 120,000 · Four weeks KRW 450,000"/></b>}
               <span><T kr={action} en={["Request a quote", "Discuss a film", "Request a review", "Ask about classes"][index]} /> <span aria-hidden="true">↗</span></span>
             </Link>
           ))}
