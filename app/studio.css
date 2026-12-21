@@ -402,3 +402,35 @@ html:lang(ko) .studio-page .studio-text-link,
 html:lang(ko) .studio-page .studio-button { letter-spacing:0; font-size:14px; }
 html:lang(ko) .studio-contact h2 { font-size:clamp(28px,6vw,84px); line-height:1.22; }
 html:lang(ko) .studio-about-copy h2 { line-height:1.28; }
+.legacy{display:grid;grid-template-columns: 34% 1fr;gap:5%;align-items:center;padding-block:clamp(52px,7vw,112px)}
+.legacy h2{font:400 clamp(42px,5vw,80px)/.99 Arial;letter-spacing:-.055em;margin:27px 0}
+.legacy em,.legacy a,.offers .offer small,.offers .offer b{color:#c9e6db;font-style:normal}
+.legacy h3{font-size:20px;font-weight:500;margin:0}
+.creditbody,.quote-note{color:#abb7ba;font:400 15px/1.85 sans-serif;margin:14px 0 24px}
+.legacy a{font-size:14px;text-decoration:none}
+.shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.shelf a:nth-child(even){margin-top:34px}
+.shelf img{width:100%;aspect-ratio: .7;object-fit:cover;filter:grayscale(1);transition:filter .35s}
+.shelf a:is(:hover,:focus-visible) img{filter:none}
+.shelf small{display:block;margin-top:10px;font:12px/1.5 sans-serif;color:#d4dbdb}
+.offers .major{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.62;justify-content:flex-end;padding:28px;min-height:288px}
+.offers .major>span{margin:0}
+.offers .major p{color:white}
+.offers .offer small{letter-spacing:.18em;font-size:12px;margin-bottom:18px}
+.offers .major small{margin-bottom:auto}
+.offers .major .still,.offers .major:after{position:absolute;inset:0;z-index:-2;transition:transform .6s;background-size:cover;background-position:center;overflow:hidden}
+.still:before{content:"";position:absolute;inset:0;background:url('/cuttru-services.webp') center top/auto 200% no-repeat;height:100%}
+.still.personal:before{top:0;background-position:center bottom}
+.offers .major:after{content:"";z-index:-1;background:linear-gradient(0deg,#02070bf5,rgba(0,0,0,.38) 52%,#0001 82%,#0006)}
+.offers .major:hover .still{transform:scale(1.04)}
+.offers .offer b{font-size:15px;margin:-6px 0 20px;font-weight:500}
+.quote-note{font-size:14px;padding-top:22px;border-top:1px solid #354447}
+.budget{display:grid;gap:12px}
+.budget small{line-height:1.6;color:#565650}
+.amount{display:grid;grid-template-columns:100px 1fr;gap:8px}
+.fee{background:#132023;color:#d7f4e9;padding:18px;font-size:15px;line-height:1.7}
+.consult-form,.consult-form *{min-width:0}
+@media(max-width:900px){.legacy{grid-template-columns:1fr;gap:34px}.offers .major{aspect-ratio:auto}.legacy h2 br{display:none}.legacy h2 em{margin-right:.2em}}
+@media(max-width:600px){.shelf{grid-template-columns:1fr 1fr}.shelf a:nth-child(even){margin:0}.shelf img{filter:none}.offers .major{padding:20px;min-height:255px}.consult-form{padding:18px}.consult-form input,.consult-form select,.consult-form textarea{font-size:16px}.legacy h2{font-size:10vw}}
+@media(hover:none){.shelf img{filter:none}}
+@media(prefers-reduced-motion:reduce){.offers .major:hover .still{transform:none}}

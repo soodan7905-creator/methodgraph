@@ -4,7 +4,7 @@ import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CUTTRU | Creative Editorial Studio",
+  title: "CUTTRU | Creative Production Studio",
   description: "CUTTRU | Video editing, personal films, editing consultations and classes. 영화 편집 경력 25년의 편집자가 진행하는 영상 편집·개인영화 제작·1:1 컨설팅·편집 수업.",
 };
 

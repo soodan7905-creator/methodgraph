@@ -18,6 +18,7 @@ function ConsultForm() {
   const [choice, setChoice] = useState<string | null>(null);
   const selected = services.find(([key]) => key === (choice ?? requested));
   const service = selected?.[0] ?? "";
+  const [mode,setMode] = useState("unknown");
   const isClass = service === "class";
   const [state, setState] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -34,6 +35,14 @@ function ConsultForm() {
     }
     // Keep the existing API and notification fields in sync.
     if (service !== "personal") form.set("project_type", selected[1].split(" · ")[0] + " / " + form.get("project_type"));
+    if (!isClass) {
+      // Keep both delivery channels on the existing form schema.
+      const budget = mode === "amount" ? [form.get("currency"), form.get("amount")].join(" ")
+        : mode === "quote" ? "전문가 제안 요청" : "예산 미정";
+      const deadline = form.get("deadline") || "미정";
+      form.set("challenge", [`희망 예산: ${budget}`, `희망 완료일: ${deadline}`, "", form.get("challenge")].join("\n"));
+      for (const field of ["amount", "currency", "deadline"]) form.delete(field);
+    }
     const entries = Object.fromEntries(form.entries());
 
     try {
@@ -77,16 +86,18 @@ function ConsultForm() {
     setState("success");
     setMessage(ko ? "문의가 접수되었습니다." : "Your inquiry has been received.");
     formElement.reset();
+    setMode("unknown");
   }
 
   return (
-    <form className="consult-form" onSubmit={submit}>
+    <form autoComplete="off" className="consult-form" onSubmit={submit}>
       <input type="hidden" name="diagnosis_score" value={params.get("score") ?? ""} />
       <input type="hidden" name="diagnosis_focus" value={params.get("focus") ?? ""} />
 
       <label>
         {ko ? "문의 유형" : "Service"}
         <select required value={service} disabled={state === "sending"} onChange={event => {
+          setMode("unknown");
           setChoice(event.target.value);
           setState("idle");
           setMessage("");
@@ -95,6 +106,18 @@ function ConsultForm() {
           {services.map(([key, label]) => <option key={key} value={key}>{label.split(" · ")[ko ? 1 : 0]}</option>)}
         </select>
       </label>
+
+      {isClass ? <aside className="fee">{ko ? "원데이 120,000원 · 4주 450,000원" : "One day KRW 120,000 · Four weeks KRW 450,000"}</aside> : service && <div className="budget" key={service}>
+        <label>{ko?"희망 예산":"Preferred budget"}
+          <select value={mode} onChange={e=>setMode(e.target.value)}>
+            <option value="unknown">{ko?"예산 미정":"Undecided"}</option>
+            <option value="amount">{ko?"직접 입력":"Enter amount"}</option>
+            <option value="quote">{ko?"전문가 제안 요청":"Request a proposal"}</option>
+          </select></label>
+        {mode==="amount" && <div className="amount"><select name="currency" aria-label={ko?"통화":"Currency"}><option>KRW</option><option>USD</option></select><input name="amount" aria-label={ko?"금액":"Amount"} type="number" required min="1" inputMode="numeric" placeholder={ko?"금액 입력":"Amount"}/></div>}
+        <small>{ko?"예산은 상담용 참고 금액입니다. 최종 견적은 작업 범위와 일정에 따라 협의합니다.":"Your budget guides the discussion. Final fees depend on scope and schedule."}</small>
+        <label>{ko?"희망 완료일 (선택)":"Preferred deadline (optional)"}<input name="deadline" type="date"/></label>
+      </div>}
 
       <label>
         {ko ? "이름" : "Name"}
