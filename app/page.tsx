@@ -84,6 +84,7 @@ export default function Home() {
           <p className="studio-overline">LET&apos;S MAKE A STRONGER STORY</p>
           <h2><T kr={<>어떤 이야기를<br /><em>만들고 싶으세요?</em></>} en={<>Let&apos;s talk about<br />your <em>project.</em></>} /></h2>
           <Link className="studio-button studio-button-outline" href="/consult"><T kr="문의하기" en="GET IN TOUCH" /> <span aria-hidden="true">↗</span></Link>
+          <a href="mailto:cuttruedit@gmail.com" style={{ marginTop: 16, paddingBlock: 8, color: "#c8e5db", fontSize: 16, textDecoration: "underline", textUnderlineOffset: 4 }}>cuttruedit@gmail.com</a>
         </div>
       </section>
     </div>
