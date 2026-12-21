@@ -1,10 +1,24 @@
 "use client";
+import { useKorean } from "../language";
 
 import { FormEvent, Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
+const services = [
+  ["editing", "Video editing · 편집 견적", "원본 분량, 희망 완성 길이와 납기를 알려주세요."],
+  ["personal", "Personal film · 개인영화", "누구의 이야기인가요? 제작 목적, 사진·영상 보유량과 희망 납기를 알려주세요."],
+  ["consulting", "Edit consulting · 1:1 상담", "편집하면서 가장 고민되는 장면이나 피드백이 필요한 부분을 알려주세요."],
+  ["class", "Editing class · 수업 문의", "편집 경험, 사용 프로그램과 희망 일정을 알려주세요."],
+];
+
 function ConsultForm() {
+  const ko = useKorean();
   const params = useSearchParams();
+  const requested = params.get("service") ?? (params.has("score") || params.has("focus") ? "consulting" : "");
+  const [choice, setChoice] = useState<string | null>(null);
+  const selected = services.find(([key]) => key === (choice ?? requested));
+  const service = selected?.[0] ?? "";
+  const isClass = service === "class";
   const [state, setState] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -14,19 +28,32 @@ function ConsultForm() {
 
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
+    if (!selected) {
+      setState("idle");
+      return;
+    }
+    // Keep the existing API and notification fields in sync.
+    if (service !== "personal") form.set("project_type", selected[1].split(" · ")[0] + " / " + form.get("project_type"));
     const entries = Object.fromEntries(form.entries());
 
-    const response = await fetch("/api/consultations", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(entries),
-    });
+    try {
+      const response = await fetch("/api/consultations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(entries),
+      });
 
-    const data = await response.json();
+      const data = await response.json();
 
-    if (!response.ok) {
+      if (!response.ok) {
+        setState("error");
+        setMessage(ko ? "문의 내용을 확인하고 다시 시도해 주세요." : data.error ?? "Your request could not be saved. Please try again shortly.");
+        return;
+      }
+
+    } catch {
       setState("error");
-      setMessage(data.error ?? "Your request could not be saved. Please try again shortly.");
+      setMessage(ko ? "전송 상태를 확인할 수 없습니다." : "Please check your connection.");
       return;
     }
 
@@ -48,7 +75,7 @@ function ConsultForm() {
     }
 
     setState("success");
-    setMessage("Your project inquiry has been received. I’ll review it and follow up with the next step.");
+    setMessage(ko ? "문의가 접수되었습니다." : "Your inquiry has been received.");
     formElement.reset();
   }
 
@@ -58,95 +85,128 @@ function ConsultForm() {
       <input type="hidden" name="diagnosis_focus" value={params.get("focus") ?? ""} />
 
       <label>
-        Name or creator name
+        {ko ? "문의 유형" : "Service"}
+        <select required value={service} disabled={state === "sending"} onChange={event => {
+          setChoice(event.target.value);
+          setState("idle");
+          setMessage("");
+        }}>
+          <option value="" disabled>{ko ? "서비스 선택" : "Select a service"}</option>
+          {services.map(([key, label]) => <option key={key} value={key}>{label.split(" · ")[ko ? 1 : 0]}</option>)}
+        </select>
+      </label>
+
+      <label>
+        {ko ? "이름" : "Name"}
         <input name="name" required maxLength={80} />
       </label>
 
       <label>
-        Email
+        {ko ? "이메일" : "Email"}
         <input name="email" type="email" required maxLength={160} />
       </label>
 
-      <label>
-        Project type
-        <select name="project_type" required defaultValue="">
-          <option value="" disabled>Select a project type</option>
-          <option value="YouTube / channel video">YouTube / channel video</option>
-          <option value="Brand / promotional video">Brand / promotional video</option>
-          <option value="Film / trailer">Film / trailer</option>
-          <option value="Documentary / interview">Documentary / interview</option>
-          <option value="Other video project">Other video project</option>
-        </select>
-      </label>
+      {isClass ? (
+        <label>
+          {ko ? "희망 과정" : "Course"}
+          <select name="project_type" required defaultValue="">
+            <option value="" disabled>{ko ? "과정 선택" : "Select a course"}</option>
+            <option value="One-day">{ko ? "원데이" : "One-day"}</option>
+            <option value="4 weeks">{ko ? "4주" : "Four weeks"}</option>
+            <option value="Undecided">{ko ? "상담 후 결정" : "Undecided"}</option>
+          </select>
+          {/* The existing intake API requires a stage even for initial class enquiries. */}
+          <input type="hidden" name="project_stage" value="Idea / concept" />
+        </label>
+      ) : (
+        <>
+          {service === "personal" ? (
+            <input type="hidden" name="project_type" value="Personal film" />
+          ) : (
+            <label>
+              {ko ? "영상 종류" : "Project type"}
+              <select name="project_type" required defaultValue="">
+                <option value="" disabled>{ko ? "영상 종류 선택" : "Select a project type"}</option>
+                <option value="Personal film">{ko ? "개인영화" : "Personal film"}</option>
+                <option value="YouTube / channel video">{ko ? "유튜브 · 채널 영상" : "YouTube / channel video"}</option>
+                <option value="Brand / promotional video">{ko ? "브랜드 · 홍보 영상" : "Brand / promotional video"}</option>
+                <option value="Film / trailer">{ko ? "영화 · 예고편" : "Film / trailer"}</option>
+                <option value="Documentary / interview">{ko ? "다큐멘터리 · 인터뷰" : "Documentary / interview"}</option>
+                <option value="Other video project">{ko ? "기타 영상" : "Other video project"}</option>
+              </select>
+            </label>
+          )}
+
+          <label>
+            {ko ? "제작 단계" : "Project stage"}
+            <select name="project_stage" required defaultValue="">
+              <option value="" disabled>{ko ? "제작 단계 선택" : "Select the current stage"}</option>
+              <option value="Idea / concept">{ko ? "구상" : "Idea / concept"}</option>
+              <option value="Treatment / script">{ko ? "구성안 · 대본" : "Treatment / script"}</option>
+              <option value="Rough cut">{ko ? "가편집" : "Rough cut"}</option>
+              <option value="Fine cut / near final">{ko ? "완성 직전" : "Fine cut / near final"}</option>
+              <option value="Finished video">{ko ? "완성본" : "Finished video"}</option>
+            </select>
+          </label>
+
+          <label>
+            {ko ? "영상 링크" : "Project link"} <span className="optional">{ko ? "(선택)" : "(optional)"}</span>
+            <input
+              name="project_link"
+              type="url"
+              maxLength={500}
+              placeholder="YouTube, Vimeo, Frame.io, Google Drive, etc."
+            />
+          </label>
+
+        </>
+      )}
 
       <label>
-        Project stage
-        <select name="project_stage" required defaultValue="">
-          <option value="" disabled>Select the current stage</option>
-          <option value="Idea / concept">Idea / concept</option>
-          <option value="Treatment / script">Treatment / script</option>
-          <option value="Rough cut">Rough cut</option>
-          <option value="Fine cut / near final">Fine cut / near final</option>
-          <option value="Finished video">Finished video</option>
-        </select>
-      </label>
-
-      <label>
-        Project link <span className="optional">(optional)</span>
-        <input
-          name="project_link"
-          type="url"
-          maxLength={500}
-          placeholder="YouTube, Vimeo, Frame.io, Google Drive, etc."
-        />
-      </label>
-
-      <label>
-        Tell me about your project
+        {isClass ? (ko ? "편집 경험과 희망 일정" : "Experience & availability") : (ko ? "문의 내용" : "Inquiry")}
         <textarea
           name="challenge"
           required
           rows={6}
           maxLength={1500}
-          placeholder="What are you making, what kind of editing or review do you need, and what is your timeline?"
+          placeholder={ko ? selected?.[2] ?? "어떤 도움이 필요하세요?" : ({
+            editing: "Source duration, desired length and deadline",
+            personal: "Whose story is it? Describe your photos, footage and deadline.",
+            consulting: "Which scene or editing decision would you like feedback on?",
+            class: "Your experience, editing software and availability",
+          } as Record<string, string>)[service] ?? "How can we help?"}
         />
       </label>
 
       <label className="consent">
         <input type="checkbox" name="privacy_consent" value="true" required />
         <span>
-          I agree that the information I submit may be used to respond to this review request.{" "}
-          <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>
+          {ko ? "문의 답변을 위한 개인정보 수집 및 이용에 동의합니다." : "I agree that the information I submit may be used to respond to this inquiry."}{" "}
+          <a href="/privacy" target="_blank" rel="noreferrer">{ko ? "개인정보 처리방침" : "Privacy Policy"}</a>
         </span>
       </label>
 
       <button className="button primary" disabled={state === "sending"}>
-        {state === "sending" ? "Sending…" : "Send project inquiry"}
+        {state === "sending" ? (ko ? "전송 중…" : "Sending…") : (ko ? "문의 보내기" : "Send inquiry")}
       </button>
 
-      {message && <p className={"form-message " + state}>{message}</p>}
+      {message && <p role="status" className={"form-message " + state}>{message}</p>}
     </form>
   );
 }
 
 export default function ConsultPage() {
+  const ko = useKorean();
   return (
     <section className="shell consult-wrap">
       <div className="consult-intro">
-        <p className="eyebrow">PROJECT INQUIRY</p>
-        <h1>Let’s make<br />your story stronger.</h1>
-        <p className="reviewer-credit">Film, trailer and storytelling expertise shaped by 25 years of professional editing.</p>
-        <p>
-          Bring your trailer, brand video, rough cut or story project. I provide editing, editorial direction, and project review depending on your needs. After reading your inquiry, I’ll confirm the scope, fee, and timeline before any work begins.
-        </p>
-        <ul>
-          <li>Trailers, teasers and promos</li>
-          <li>Brand and story-driven video editing</li>
-          <li>Editorial direction and project review</li>
-        </ul>
+        <p className="eyebrow">CUTTRU · CONTACT</p>
+        <h1>{ko ? "문의하기" : "Get in touch."}</h1>
+        <p className="reviewer-credit">{ko ? "영상 편집 · 개인영화 · 컨설팅 · 수업" : "Editing · Personal films · Consulting · Classes"}</p>
+        <p>{ko ? "문의 유형을 선택해 주세요. 제작과 컨설팅은 작업 범위와 견적을, 수업은 과정별 일정과 수강료를 확인해 이메일로 안내드립니다." : "Choose a service and tell us what you need. We’ll reply by email with availability and pricing."}</p>
       </div>
 
-      <Suspense fallback={<p>Preparing the request form…</p>}>
+      <Suspense fallback={<p>{ko ? "문의 양식을 준비하고 있어요." : "Preparing the request form…"}</p>}>
         <ConsultForm />
       </Suspense>
     </section>
