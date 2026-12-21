@@ -381,3 +381,24 @@ a.studio-service:focus-visible { outline:3px solid #c9e6db; outline-offset:-5px;
 
 .studio-branding-list > article { display:flex; flex-direction:column; }
 .studio-branding-video { margin-top:auto; padding-top:28px; }
+
+/* Keep the service directory independent of the work gallery. */
+.offers { padding-block:clamp(48px,7vw,100px); }
+.offer-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:24px; }
+.offers .offer { display:flex; flex-direction:column; padding:24px; color:#f2f4f2; border-top:1px solid #475455; text-decoration:none; }
+.offers .major { background:#132023; border-color:#c9e6db; padding-block:40px; }
+.offers .offer h3 { font:500 18px/1.15 Arial,sans-serif; margin:0; }
+.offers .major h3 { font-size:clamp(24px,3vw,42px); letter-spacing:-.035em; }
+.offers .offer p { margin:12px 0 24px; color:#ccdad7; font:400 15px/1.6 sans-serif; word-break:keep-all; }
+.offers .offer > span { margin-top:auto; color:#c9e6db; font-size:15px; }
+.offers .offer:hover, .offers .offer:focus-visible { background:#213537; outline:1px solid #c9e6db; }
+@media(max-width:720px) {
+  .offer-grid { grid-template-columns:1fr; gap:10px; }
+  .offers .offer { padding:20px 16px; }
+  .offers .major { padding-block:28px; }
+}
+
+html:lang(ko) .studio-page .studio-text-link,
+html:lang(ko) .studio-page .studio-button { letter-spacing:0; font-size:14px; }
+html:lang(ko) .studio-contact h2 { font-size:clamp(28px,6vw,84px); line-height:1.22; }
+html:lang(ko) .studio-about-copy h2 { line-height:1.28; }
